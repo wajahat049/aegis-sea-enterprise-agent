@@ -1,0 +1,248 @@
+.workspace {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  min-height: 0;
+}
+
+.call {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 0;
+  padding: 1.5rem clamp(1rem, 4vw, 3rem) 1.5rem;
+  gap: 1.25rem;
+}
+
+.call > * {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.call-panel {
+  padding: 1.1rem 1.25rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.call-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.call-state {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.call-state::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.call-state[data-state="connecting"]::before,
+.call-state[data-state="thinking"]::before {
+  background: var(--warn);
+  animation: blink 1s steps(2, start) infinite;
+}
+
+.call-state[data-state="listening"]::before {
+  background: var(--ok);
+}
+
+.call-state[data-state="speaking"]::before {
+  background: var(--accent);
+}
+
+.call-state[data-state="error"]::before {
+  background: var(--block);
+}
+
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+.call-sub {
+  margin: 0.2rem 0 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.call-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.timer {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.meters {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.meter-row {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.meter-label {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.meter {
+  display: grid;
+  grid-template-columns: repeat(32, 1fr);
+  gap: 3px;
+  height: 14px;
+}
+
+.meter i {
+  background: var(--sunken);
+}
+
+.meter i.on {
+  background: var(--ink);
+}
+
+#meter-agent i.on {
+  background: var(--accent);
+}
+
+/* Transcript */
+
+.transcript {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.transcript-head {
+  padding: 0.85rem 1.25rem 0.25rem;
+}
+
+.transcript-head .eyebrow {
+  margin: 0;
+}
+
+.call-log {
+  overflow-y: auto;
+  margin: 0;
+  padding: 0 1.25rem 1rem;
+  list-style: none;
+}
+
+.call-empty {
+  padding: 0.75rem 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 3rem 5.5rem 1fr;
+  gap: 0.5rem;
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.line:first-child {
+  border-top: none;
+}
+
+.line time,
+.line .speaker {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  padding-top: 0.2rem;
+}
+
+.line .text {
+  white-space: pre-wrap;
+}
+
+.line[data-role="assistant"] .speaker {
+  color: var(--accent);
+}
+
+.line[data-role="assistant"] .text {
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  line-height: 1.55;
+}
+
+.line[data-role="user"] .speaker {
+  color: var(--ink);
+}
+
+.line.is-interim .text {
+  color: var(--muted);
+}
+
+.line[data-role="system"] .text {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.line[data-role="error"] .text {
+  font-size: 0.88rem;
+  color: var(--block);
+}
+
+@media (max-width: 720px) {
+  .app {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .library {
+    display: none;
+  }
+
+  .line {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
+
+  .line time {
+    display: none;
+  }
+}

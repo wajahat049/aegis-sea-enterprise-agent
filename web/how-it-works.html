@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AegisSEA · How it works</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/base.css" />
+    <link rel="stylesheet" href="/src/how-it-works.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="wordmark" href="/">
+        <svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true">
+          <path d="M9 1L1.5 4v5.5C1.5 14 4.7 17.6 9 19c4.3-1.4 7.5-5 7.5-9.5V4L9 1z" fill="none" stroke="currentColor" stroke-width="1.6" />
+          <path d="M5.5 10l2.5 2.5L12.5 7" fill="none" stroke="currentColor" stroke-width="1.6" />
+        </svg>
+        <b>AegisSEA</b>
+        <span>Nusantara Dynamics</span>
+      </a>
+      <nav class="tabs" aria-label="Sections">
+        <a href="/">Chat</a>
+        <a href="/voice.html">Voice</a>
+        <a href="/how-it-works.html" aria-current="page">How it works</a>
+      </nav>
+      <p class="topbar-note">dev environment</p>
+    </header>
+    <div class="page">
+      <header class="top">
+        <h1>One question, two roles</h1>
+        <p class="sub">
+          The same pipeline runs for everyone. Only the role in the signed token decides
+          which policy chunks Postgres returns, so salary bands never reach an employee's
+          prompt in the first place.
+        </p>
+        <div class="toolbar">
+          <label class="role-toggle">
+            Run as
+            <select id="demo-role" aria-label="Demo role">
+              <option value="employee" selected>employee</option>
+              <option value="hr_admin">hr_admin</option>
+            </select>
+          </label>
+          <button type="button" id="play" class="btn btn-primary">Play</button>
+          <button type="button" id="replay" class="btn" hidden>Replay</button>
+        </div>
+        <p id="caption" class="caption" aria-live="polite">
+          Press Play to send a sample question through the pipeline.
+        </p>
+      </header>
+
+      <main class="stage-wrap">
+        <svg
+          id="stage"
+          viewBox="0 0 960 560"
+          role="img"
+          aria-label="Animated AegisSEA architecture"
+        >
+          <defs>
+            <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#3d9b6e" stop-opacity="0" />
+              <stop offset="50%" stop-color="#3d9b6e" stop-opacity="0.9" />
+              <stop offset="100%" stop-color="#c4a35a" stop-opacity="0" />
+            </linearGradient>
+            <filter id="soft">
+              <feGaussianBlur stdDeviation="0.6" />
+            </filter>
+          </defs>
+
+          <rect class="canvas" x="0" y="0" width="960" height="560" />
+
+          <g id="node-user" class="node" transform="translate(40 210)">
+            <rect width="150" height="88" rx="6" />
+            <text x="75" y="38" text-anchor="middle">User</text>
+            <text class="muted" x="75" y="62" text-anchor="middle">Web / voice</text>
+          </g>
+
+          <g id="node-api" class="node" transform="translate(240 210)">
+            <rect width="150" height="88" rx="6" />
+            <text x="75" y="34" text-anchor="middle">API</text>
+            <text class="muted" x="75" y="56" text-anchor="middle">JWT + Fastify</text>
+            <text class="muted" x="75" y="74" text-anchor="middle">/v1/chat</text>
+          </g>
+
+          <g id="node-guard" class="node" transform="translate(440 110)">
+            <rect width="150" height="88" rx="6" />
+            <text x="75" y="38" text-anchor="middle">Guardrails</text>
+            <text class="muted" x="75" y="62" text-anchor="middle">Input / output</text>
+          </g>
+
+          <g id="node-db" class="node" transform="translate(440 310)">
+            <rect width="150" height="100" rx="6" />
+            <text x="75" y="34" text-anchor="middle">Postgres</text>
+            <text class="muted" x="75" y="56" text-anchor="middle">Hybrid + RLS</text>
+            <text class="muted" x="75" y="74" text-anchor="middle">pgvector / FTS</text>
+          </g>
+
+          <g id="node-llm" class="node" transform="translate(660 210)">
+            <rect width="150" height="88" rx="6" />
+            <text x="75" y="38" text-anchor="middle">Answer</text>
+            <text class="muted" x="75" y="62" text-anchor="middle">Cited JSON</text>
+          </g>
+
+          <g id="packet" class="packet" transform="translate(178 254)">
+            <circle r="10" />
+            <text class="packet-label" x="0" y="-18" text-anchor="middle">Q</text>
+          </g>
+
+          <g id="docs" transform="translate(420 430)">
+            <g id="doc-leave" class="doc ok" transform="translate(0 0)">
+              <rect width="100" height="44" rx="8" />
+              <text x="50" y="27" text-anchor="middle">Leave</text>
+            </g>
+            <g id="doc-salary" class="doc" transform="translate(120 0)">
+              <rect width="100" height="44" rx="8" />
+              <text x="50" y="27" text-anchor="middle">Salary</text>
+            </g>
+          </g>
+
+          <path
+            id="path-main"
+            class="wire"
+            d="M190 254 H240 M390 254 H440 M515 198 V310 M590 360 H660 M810 254 H860"
+            fill="none"
+          />
+
+          <g id="outcome" class="outcome" transform="translate(820 210)">
+            <rect width="100" height="88" rx="6" />
+            <text id="outcome-text" x="50" y="50" text-anchor="middle">…</text>
+          </g>
+        </svg>
+      </main>
+
+      <section class="legend">
+        <div><span class="swatch packet-swatch"></span>Request</div>
+        <div><span class="swatch ok"></span>Retrievable for this role</div>
+        <div><span class="swatch no"></span>Filtered out by row-level security</div>
+      </section>
+    </div>
+    <script type="module" src="/src/how-it-works.ts"></script>
+  </body>
+</html>
