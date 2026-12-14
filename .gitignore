@@ -74,6 +74,7 @@ web_modules/
 evals/results/*
 !evals/results/.gitkeep
 !evals/results/rbac_ablation.json
+!evals/results/voice_benchmark.json
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache

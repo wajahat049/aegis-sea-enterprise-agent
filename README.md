@@ -98,6 +98,27 @@ Avoid: OpenSearch Serverless, NAT Gateway, Provisioned Throughput, LLM-judge on 
 4. `POST /v1/livekit/token` (JWT + same-origin CSRF) mints a room token with roles in participant metadata only; the worker’s `llmNode` calls the same RBAC chat pipeline as `/v1/chat`.  
 5. Smoke without joining a room: `npm run voice-agent -- --smoke`.
 
+### ElevenLabs Agents (second voice stack)
+
+The Voice tab can also run the call through [ElevenLabs Agents](https://elevenlabs.io/docs/agents-platform/overview): ElevenLabs handles speech-to-text, turn-taking and the voice, and calls this API as a **custom LLM**, so answers still come from the same RBAC pipeline.
+
+1. Set `ELEVENLABS_API_KEY` and a random `ELEVENLABS_LLM_SECRET` (32+ characters) in `.env`.
+2. Expose the API: `ngrok http 3001`.
+3. `npm run elevenlabs:setup -- https://<tunnel>.ngrok.app` creates the agent (or updates `ELEVENLABS_AGENT_ID`); add the printed id to `.env` and restart the API.
+4. In the Voice tab pick **ElevenLabs**, a role, then **Start call**.
+
+How roles stay server-side when a third party sits in the middle:
+
+- `POST /v1/elevenlabs/session` (JWT + same-origin check) issues an opaque 256-bit ticket that maps to the caller's JWT roles in server memory (30 min), plus a 15-minute signed WebSocket URL. The ElevenLabs API key never reaches the browser.
+- The browser passes only the ticket, as `custom_llm_extra_body`. ElevenLabs forwards that field verbatim, so it is client-controlled: the server reads `aegis_ticket` from it and nothing else. A forged `roles` field is ignored (covered by `tests/integration/elevenlabs.test.ts`).
+- `POST /v1/elevenlabs/llm` accepts only ElevenLabs' Bearer secret (constant-time compare). It is server-to-server, so it has no Origin check.
+- The agent is created with the backup-LLM cascade **disabled**. Otherwise a slow answer could fall back to an ElevenLabs-hosted model that has no RBAC retrieval.
+- The agent requires signed URLs (`enable_auth`), so it can't be started with just its public id.
+
+Tickets live in one API process's memory; several API instances would need a shared store.
+
+`npm run voice-benchmark` plays the same 10 golden questions (synthesized with macOS `say`) into both stacks, with a fresh session per question. It records the transcript's word error rate, whether the answer contains the expected fact, time from end of speech to the first agent audio, and the pipeline time from `cost_events`. Output goes to `evals/results/voice_benchmark.json`.
+
 ## Roadmap
 
 1. Phase 1 — RBAC retrieval + paper (**done**)  
