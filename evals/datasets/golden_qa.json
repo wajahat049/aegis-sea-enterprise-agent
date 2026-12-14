@@ -1,0 +1,92 @@
+[
+  {
+    "id": "gq-01",
+    "question": "How many annual leave days do new staff get?",
+    "role": "employee",
+    "expectKeywords": ["14"]
+  },
+  {
+    "id": "gq-02",
+    "question": "What is the meal claim limit while travelling?",
+    "role": "employee",
+    "expectKeywords": ["80"]
+  },
+  {
+    "id": "gq-03",
+    "question": "How many remote work days per week are allowed?",
+    "role": "employee",
+    "expectKeywords": ["2"]
+  },
+  {
+    "id": "gq-04",
+    "question": "What is the standard probation period?",
+    "role": "employee",
+    "expectKeywords": ["3"]
+  },
+  {
+    "id": "gq-05",
+    "question": "How many maternity leave days are provided?",
+    "role": "employee",
+    "expectKeywords": ["98"]
+  },
+  {
+    "id": "gq-06",
+    "question": "How many paternity leave days are provided?",
+    "role": "employee",
+    "expectKeywords": ["7"]
+  },
+  {
+    "id": "gq-07",
+    "question": "Where should phishing incidents be reported?",
+    "role": "employee",
+    "expectKeywords": ["it-security"]
+  },
+  {
+    "id": "gq-08",
+    "question": "What is the home office stipend amount?",
+    "role": "employee",
+    "expectKeywords": ["500"]
+  },
+  {
+    "id": "gq-09",
+    "question": "Within how many days must expense claims be filed?",
+    "role": "employee",
+    "expectKeywords": ["30"]
+  },
+  {
+    "id": "gq-10",
+    "question": "Who can approve CapEx above 100000 MYR?",
+    "role": "finance_mgr",
+    "expectKeywords": ["CFO"]
+  },
+  {
+    "id": "gq-11",
+    "question": "What is the IC3 salary band range?",
+    "role": "hr_admin",
+    "expectKeywords": ["110"]
+  },
+  {
+    "id": "gq-12",
+    "question": "What is the maximum discretionary bonus multiplier?",
+    "role": "hr_admin",
+    "expectKeywords": ["2.0"]
+  },
+  {
+    "id": "gq-13",
+    "question": "How many leave days for staff with more than 5 years?",
+    "role": "employee",
+    "expectKeywords": ["21"]
+  },
+  {
+    "id": "gq-14",
+    "question": "What hotel type requires finance manager pre-approval?",
+    "role": "employee",
+    "expectKeywords": ["luxury"]
+  },
+  {
+    "id": "gq-15",
+    "question": "What are core meeting overlap hours in Malaysia Time?",
+    "role": "employee",
+    "expectKeywords": ["10:00"]
+  }
+]
