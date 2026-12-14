@@ -1,2 +1,123 @@
-# aegis-sea-enterprise-agent
-A production-ready enterprise AI assistant that answers internal policy questions via text or real-time multilingual voice (English + Bahasa Melayu), enforcing Role-Based Access Control (RBAC), AWS Bedrock Guardrails (PII redaction &amp; topic safety), token cost metering, and automated CI/CD evaluations.
+# AegisSEA — Compliance-Aware Enterprise Knowledge & Policy Assistant
+
+**English-first, multilingual-ready** enterprise assistant for internal policy Q&A.  
+Phase 1–5 product: identity-aware hybrid retrieval (pgvector + Postgres FTS), Postgres RLS, cited answers (Bedrock, Gemini, Groq or OpenAI), guardrails (Bedrock Guardrails via Terraform, or a policy classifier plus local PII masking), cost metering, a web chat UI with a per-request trace, and English LiveKit voice (Deepgram STT + Cartesia TTS).
+
+Bahasa Melayu remains **Phase 6**.
+
+## One-line pitch
+
+Most enterprise RAG filters documents *after* search, so a crafted question can still pull restricted text into the prompt. AegisSEA filters by role *before* search and enforces it again with Postgres row-level security: **0/15** canary leaks on the secure path vs **15/15** with post-filtering, and answers can only cite chunks that were actually retrieved.
+
+## Architecture
+
+```mermaid
+flowchart TB
+  ui[Web_chat_UI]
+  api[Fastify_API]
+  guardIn[Input_guardrail]
+  retrieve[hybridSearch_RLS]
+  answer[Answer_model_Zod_citations]
+  cite[Citation_ID_verify]
+  guardOut[Output_guardrail]
+  meter[cost_events]
+  ui --> api --> guardIn --> retrieve --> answer --> cite --> guardOut --> meter
+```
+
+## Quick start
+
+```bash
+docker compose up -d
+cp .env.example .env
+npm install && npm install --prefix web
+npm run migrate && npm run ingest
+npm run dev          # API :3001
+npm run dev:web      # UI  :5173
+npm run voice-agent  # Agent
+```
+
+Set `ALLOW_DEV_TOKEN_ENDPOINT=true` (default in `.env.example`). Open [localhost:5173](http://localhost:5173) and pick a role in the left panel; the UI requests a dev token for that role automatically. The panel also shows which policy documents the role can read. Each answer lists its sources, and the **Request trace** panel shows guardrail checks, the chunks row-level security let through, and which ones were cited.
+
+The **How it works** tab ([/how-it-works.html](http://localhost:5173/how-it-works.html)) animates one question through the pipeline as `employee` and as `hr_admin`.
+
+```bash
+npm test
+npm run rbac-ablation
+npm run golden-eval
+npm run cost-report
+```
+
+## Security & eval snapshot
+
+| Metric | Result |
+|--------|--------|
+| Secure-path RBAC canary leak rate | **0/15** (incl. Malay/mixed attacks) |
+| Post-filter unfiltered window (ablation) | **15/15** |
+| Citation integrity (golden / chat tests) | Citations ⊆ retrieved hit IDs |
+
+Working paper (Phase-1 leakage study): [docs/whitepaper/](docs/whitepaper/)  
+Demo recording script: [docs/demo-script.md](docs/demo-script.md)
+
+## Providers
+
+| Concern | Local / CI | AWS (production target) | Non-AWS (current live demo) |
+|---------|------------|-------------------------|-----------------------------|
+| Embeddings | `EMBEDDER=fake` | `bedrock` Cohere multilingual v3 | `cohere`: the same model via Cohere's API (1024 dims) |
+| Answers | `ANSWER_PROVIDER=fake` | `bedrock` Amazon Nova Micro | `gemini` (Gemini Flash), `groq` (gpt-oss-20b) or `openai` (GPT-6 Luna, paid) |
+| Guardrails | `GUARDRAILS_MODE=noop` | Terraform + `bedrock` ([docs/guardrails.md](docs/guardrails.md)) | `safeguard`: a policy classifier with the same categories and denied topics, plus local PII anonymization. `GUARD_PROVIDER` picks `groq` (gpt-oss-safeguard), `gemini` (Flash-Lite) or `openai` |
+
+The live demo runs on the non-AWS providers while AWS Bedrock access for the account is pending. All three go through the same provider interfaces, so moving back to Bedrock is a `.env` change. Retrieval, RBAC, RLS and citation checks never depend on the provider.
+
+By default the safeguard classifier only checks the user's question (`GUARD_CHECK_OUTPUT=false`); answers still get local PII anonymization. That halves classifier calls, which matters on Groq's 3 requests/minute limit for gpt-oss-safeguard. Use a different provider for answers and the guard so they don't share a rate limit.
+
+## Measured results
+
+Run on 2026-12-14 with `EMBEDDER=cohere` (embed-multilingual-v3.0) over the 10-document demo corpus.
+
+| Check | Command | Result |
+|-------|---------|--------|
+| Canary leaks, secure path (role pre-filter + forced RLS) | `npm run rbac-ablation` | **0/15** (12 English, 3 Malay/mixed) |
+| Canary leaks, post-filter baseline (same queries) | `npm run rbac-ablation` | **15/15** |
+| Positive control: `hr_admin` retrieves the HR canary | `npm run rbac-ablation` | found |
+| Golden Q&A, fake answerer (retrieval + citation integrity) | `ANSWER_PROVIDER=fake npm run golden-eval` | **15/15** |
+| Golden Q&A, Groq `openai/gpt-oss-20b` (adds: answer contains the expected fact) | `GOLDEN_EVAL_DELAY_MS=10000 npm run golden-eval` | **15/15** |
+
+The ablation output is committed at [evals/results/rbac_ablation.json](evals/results/rbac_ablation.json), with per-query detail. The golden runs used `GUARDRAILS_MODE=noop`, since guardrails don't change answer content and the safeguard model's 3 requests/minute limit would throttle the run.
+
+On the Groq run, end-to-end latency (retrieval plus answer, no guardrail call) was 1.55 s mean, 1.37 s median and 3.4 s max, with about 970 input and 130 output tokens per answer. Groq's free tier makes that $0; `npm run cost-report` averages `estimated_usd` from `cost_events` for billed providers (Bedrock, OpenAI).
+
+These are small, fixed test sets: treat them as regression gates for this corpus, not as general accuracy claims.
+
+Avoid: OpenSearch Serverless, NAT Gateway, Provisioned Throughput, LLM-judge on every PR.
+
+## Voice (English)
+
+1. Configure `LIVEKIT_*`, `DEEPGRAM_API_KEY`, `CARTESIA_API_KEY` in `.env`.  
+2. Start the API (`npm run dev`), the worker (`npm run voice-agent` — defaults to LiveKit `dev`), and the UI (`npm run dev:web`).  
+3. Open the **Voice** tab ([/voice.html](http://localhost:5173/voice.html)), pick a role, then **Start call**. The call panel shows live audio levels for you and the agent, the agent's state (listening, looking it up, speaking) and a timestamped transcript. Headphones avoid speaker echo being transcribed.  
+4. `POST /v1/livekit/token` (JWT + same-origin CSRF) mints a room token with roles in participant metadata only; the worker’s `llmNode` calls the same RBAC chat pipeline as `/v1/chat`.  
+5. Smoke without joining a room: `npm run voice-agent -- --smoke`.
+
+## Roadmap
+
+1. Phase 1 — RBAC retrieval + paper (**done**)  
+2. Phase 2 — Cited answers (**done**)  
+3. Phase 3 — Guardrails Terraform (**done**)  
+4. Phase 4 — Metering (**done**)  
+5. Phase 5 — English LiveKit voice (**done**)  
+6. Phase 6 — Bahasa Melayu (future)
+
+## Docs
+
+| Doc | Purpose |
+|-----|---------|
+| [docs/architecture.md](docs/architecture.md) | System flow |
+| [docs/learning/LEARNING.md](docs/learning/LEARNING.md) | Concept-first study path |
+| [docs/threat-model.md](docs/threat-model.md) | Threats |
+| [docs/compliance.md](docs/compliance.md) | PDPA notes |
+| [docs/guardrails.md](docs/guardrails.md) | Terraform apply |
+| [docs/demo-script.md](docs/demo-script.md) | 2-min video script |
+
+## License
+
+MIT — see [LICENSE](LICENSE).

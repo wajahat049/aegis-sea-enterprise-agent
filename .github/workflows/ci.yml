@@ -1,0 +1,57 @@
+name: ci
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aegis
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d aegis"
+          --health-interval 3s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/aegis
+      DATABASE_URL_APP: postgres://aegis_app:aegis_app_dev@localhost:5432/aegis
+      DATABASE_URL_INGEST: postgres://aegis_ingest:aegis_ingest_dev@localhost:5432/aegis
+      DATABASE_URL_EVAL: postgres://aegis_eval:aegis_eval_dev@localhost:5432/aegis
+      JWT_SECRET: ci-test-secret-aegis-sea-32ch
+      JWT_ISSUER: aegis-sea
+      JWT_AUDIENCE: aegis-sea-api
+      EMBEDDER: fake
+      ANSWER_PROVIDER: fake
+      GUARDRAILS_MODE: noop
+      ALLOW_DEV_TOKEN_ENDPOINT: "true"
+      EMBEDDING_DIMS: 1024
+      CORPUS_DIR: corpus
+      CORS_ORIGIN: http://localhost:5173
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm install
+      - run: npm install --prefix web
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build --prefix web
+      - run: npm run migrate
+      - run: npm run ingest
+      - run: npm test
+      - run: npm run rbac-ablation
+      - run: npm run golden-eval
