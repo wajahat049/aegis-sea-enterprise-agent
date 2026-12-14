@@ -1,0 +1,54 @@
+{
+  "name": "aegis-sea-enterprise-agent",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "RBAC hybrid retrieval with Postgres RLS, cited Bedrock answers, and scholarship demo UI",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "build:web": "npm run build --prefix web",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "migrate": "tsx scripts/migrate.ts",
+    "ingest": "tsx scripts/ingest.ts",
+    "dev": "tsx scripts/dev-server.ts",
+    "dev:web": "npm run dev --prefix web",
+    "dev-token": "tsx scripts/dev-token.ts",
+    "rbac-ablation": "tsx scripts/run-rbac-ablation.ts",
+    "golden-eval": "tsx scripts/run_golden_eval.ts",
+    "cost-report": "tsx scripts/cost_report.ts",
+    "voice-agent": "tsx scripts/voice-agent.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.1171.0",
+    "@fastify/cors": "^11.4.3",
+    "@fastify/static": "^8.3.0",
+    "@livekit/agents": "^1.11.0",
+    "@livekit/agents-plugin-cartesia": "^1.11.0",
+    "@livekit/agents-plugin-deepgram": "^1.11.0",
+    "@livekit/agents-plugin-silero": "^1.11.0",
+    "dotenv": "^18.0.10",
+    "fastify": "^5.12.8",
+    "gray-matter": "^4.0.3",
+    "jose": "^6.2.17",
+    "livekit-client": "^2.26.0",
+    "livekit-server-sdk": "^2.20.1",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.6",
+    "@types/pg": "^8.23.1",
+    "eslint": "^10.15.0",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.73.0",
+    "vitest": "^5.1.1"
+  }
+}
