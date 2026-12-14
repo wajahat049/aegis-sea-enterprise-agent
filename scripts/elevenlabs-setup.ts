@@ -73,7 +73,8 @@ async function main(): Promise<void> {
         },
       },
       tts: {
-        model_id: "eleven_flash_v2_5",
+        // English agents must use an English-only model (turbo_v2 or flash_v2).
+        model_id: "eleven_flash_v2",
         ...(cfg.ELEVENLABS_VOICE_ID ? { voice_id: cfg.ELEVENLABS_VOICE_ID } : {}),
       },
     },
