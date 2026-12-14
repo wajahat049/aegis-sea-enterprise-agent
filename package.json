@@ -19,7 +19,9 @@
     "rbac-ablation": "tsx scripts/run-rbac-ablation.ts",
     "golden-eval": "tsx scripts/run_golden_eval.ts",
     "cost-report": "tsx scripts/cost_report.ts",
-    "voice-agent": "tsx scripts/voice-agent.ts"
+    "voice-agent": "tsx scripts/voice-agent.ts",
+    "elevenlabs:setup": "tsx scripts/elevenlabs-setup.ts",
+    "voice-benchmark": "tsx scripts/voice-benchmark.ts"
   },
   "engines": {
     "node": ">=20"
@@ -43,6 +45,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@livekit/rtc-node": "^1.2.4",
     "@types/node": "^26.6.6",
     "@types/pg": "^8.23.1",
     "eslint": "^10.15.0",

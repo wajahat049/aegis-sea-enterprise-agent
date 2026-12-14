@@ -18,6 +18,7 @@ import {
   lastUserTranscript,
   priorConversationTurns,
   rolesFromParticipantMetadata,
+  VOICE_GREETING,
 } from "./agent.js";
 import { isAcknowledgement } from "../chat/history.js";
 import { AEGIS_CHAT_TOPIC, encodeAegisChat } from "./chat-protocol.js";
@@ -136,9 +137,7 @@ export default defineAgent({
       room: ctx.room,
     });
 
-    const greeting =
-      "Hi, I am AegisSEA. Ask me a company policy question in English.";
-    await publishAssistantChat(ctx, greeting);
-    session.say(greeting, { allowInterruptions: true });
+    await publishAssistantChat(ctx, VOICE_GREETING);
+    session.say(VOICE_GREETING, { allowInterruptions: true });
   },
 });

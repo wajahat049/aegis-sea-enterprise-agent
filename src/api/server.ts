@@ -9,6 +9,7 @@ import { GuardrailBlockedError } from "../guardrails/apply.js";
 import { hybridSearch } from "../retrieval/hybridSearch.js";
 import { requireAuth, signDevToken } from "./auth.js";
 import { requireSameOrigin } from "./csrf.js";
+import { registerElevenLabsRoutes } from "./elevenlabs.js";
 import { mintLiveKitToken } from "../voice/token.js";
 
 export const retrieveBodySchema = z
@@ -175,6 +176,8 @@ export async function buildServer() {
       }
     },
   );
+
+  registerElevenLabsRoutes(app);
 
   if (cfg.SERVE_WEB) {
     const root = path.resolve(process.cwd(), cfg.WEB_DIST_DIR);

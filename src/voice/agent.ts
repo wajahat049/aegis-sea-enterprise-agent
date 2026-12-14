@@ -13,6 +13,10 @@ import { isAcknowledgement, type ConversationTurn } from "../chat/history.js";
 import { runChatPipeline } from "../chat/pipeline.js";
 import { GuardrailBlockedError } from "../guardrails/apply.js";
 
+/** Spoken by both voice stacks (LiveKit worker and ElevenLabs agent first_message). */
+export const VOICE_GREETING =
+  "Hi, I am AegisSEA. Ask me a company policy question in English.";
+
 const metadataSchema = z.object({
   roles: z.array(z.enum(ROLES)).min(1),
   sub: z.string().min(1),
@@ -102,6 +106,7 @@ export async function handleVoiceTurn(
   roles: readonly Role[],
   transcript: string,
   history: readonly ConversationTurn[] = [],
+  route: "/v1/voice" | "/v1/elevenlabs" = "/v1/voice",
 ): Promise<{ answer: string; spoken: string; latencyMs: number }> {
   const text = transcript.trim();
   if (!text) {
@@ -110,7 +115,7 @@ export async function handleVoiceTurn(
   }
   try {
     const result = await runChatPipeline(roles, text, {
-      route: "/v1/voice",
+      route,
       k: 5,
       history,
     });

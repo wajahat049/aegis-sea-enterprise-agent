@@ -67,6 +67,16 @@ const envSchema = z.object({
   LIVEKIT_URL: z.string().optional().default(""),
   DEEPGRAM_API_KEY: z.string().optional().default(""),
   CARTESIA_API_KEY: z.string().optional().default(""),
+  // ElevenLabs Agents voice path (custom LLM → this API's RBAC pipeline).
+  ELEVENLABS_API_KEY: z.string().optional().default(""),
+  ELEVENLABS_AGENT_ID: z.string().optional().default(""),
+  // Bearer secret ElevenLabs sends to /v1/elevenlabs/llm; min length keeps it unguessable.
+  ELEVENLABS_LLM_SECRET: z
+    .string()
+    .optional()
+    .default("")
+    .refine((v) => v === "" || v.length >= 32, "must be at least 32 characters"),
+  ELEVENLABS_VOICE_ID: z.string().optional().default(""),
   CORPUS_DIR: z.string().default("corpus"),
 });
 
