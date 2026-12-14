@@ -1,3 +1,4 @@
+import type { VoiceConversation } from "@elevenlabs/client";
 import { Room, RoomEvent, Track, type Participant } from "livekit-client";
 import {
   apiBase,
@@ -15,7 +16,17 @@ type AegisChatMessage = {
   text: string;
 };
 
+type Engine = "livekit" | "elevenlabs";
 type CallState = "idle" | "connecting" | "listening" | "thinking" | "speaking" | "error";
+type LiveState = Exclude<CallState, "idle" | "error">;
+
+/** What the UI needs from either voice stack. */
+type ActiveCall = {
+  inputLevel(): number;
+  outputLevel(): number;
+  state(): LiveState;
+  hangUp(): Promise<void>;
+};
 
 const STATE_LABELS: Record<CallState, string> = {
   idle: "Not connected",
@@ -24,6 +35,19 @@ const STATE_LABELS: Record<CallState, string> = {
   thinking: "Looking it up",
   speaking: "AegisSEA is speaking",
   error: "Call failed",
+};
+
+const STATE_SUBS: Record<LiveState, string> = {
+  connecting: "Waiting for the agent to join.",
+  listening: "Ask a policy question.",
+  thinking: "Guardrails, retrieval and answer are running.",
+  speaking: "Talk over it with a few words to interrupt.",
+};
+
+const SETUP_HINTS: Record<Engine, string> = {
+  livekit: "Needs the API, the voice worker, and LIVEKIT, DEEPGRAM and CARTESIA keys.",
+  elevenlabs:
+    "Needs ELEVENLABS_API_KEY, ELEVENLABS_AGENT_ID and ELEVENLABS_LLM_SECRET, and the API reachable by ElevenLabs (ngrok).",
 };
 
 const stateEl = document.querySelector<HTMLParagraphElement>("#call-state")!;
@@ -36,6 +60,9 @@ const libraryEl = document.querySelector<HTMLUListElement>("#library")!;
 const libraryCount = document.querySelector<HTMLParagraphElement>("#library-count")!;
 const meterYou = document.querySelector<HTMLDivElement>("#meter-you")!;
 const meterAgent = document.querySelector<HTMLDivElement>("#meter-agent")!;
+const engineInputs = [
+  ...document.querySelectorAll<HTMLInputElement>('#engine-picker input[name="engine"]'),
+];
 
 const picker = mountRolePicker(
   document.querySelector<HTMLDivElement>("#role-picker")!,
@@ -43,12 +70,21 @@ const picker = mountRolePicker(
 );
 renderLibrary(libraryEl, libraryCount, picker.value());
 
-let room: Room | null = null;
+let call: ActiveCall | null = null;
 let callStartedAt = 0;
 let awaitingAnswer = false;
 let frame = 0;
 /** In-progress user line while speech-to-text streams interim text. */
 let liveUserLine: HTMLLIElement | null = null;
+
+function selectedEngine(): Engine {
+  return (engineInputs.find((i) => i.checked)?.value ?? "livekit") as Engine;
+}
+
+function setPickersDisabled(disabled: boolean) {
+  picker.setDisabled(disabled);
+  engineInputs.forEach((i) => (i.disabled = disabled));
+}
 
 function buildMeter(el: HTMLDivElement) {
   el.innerHTML = "<i></i>".repeat(METER_BARS);
@@ -57,7 +93,7 @@ buildMeter(meterYou);
 buildMeter(meterAgent);
 
 function setMeter(el: HTMLDivElement, level: number) {
-  // audioLevel is roughly 0..1 but speech sits low; sqrt spreads it out.
+  // Levels are roughly 0..1 but speech sits low; sqrt spreads it out.
   const lit = Math.round(Math.min(1, Math.sqrt(level) * 1.3) * METER_BARS);
   el.querySelectorAll("i").forEach((bar, i) => bar.classList.toggle("on", i < lit));
 }
@@ -106,6 +142,11 @@ function upsertUserTranscript(text: string, isFinal: boolean) {
   }
 }
 
+function appendAssistant(text: string) {
+  awaitingAnswer = false;
+  appendLine("assistant", text);
+}
+
 function decodeAegisChat(data: Uint8Array): AegisChatMessage | null {
   try {
     const parsed = JSON.parse(new TextDecoder().decode(data)) as AegisChatMessage;
@@ -117,12 +158,8 @@ function decodeAegisChat(data: Uint8Array): AegisChatMessage | null {
   }
 }
 
-async function mintLiveKit(jwt: string): Promise<{
-  token: string;
-  url: string;
-  roomName: string;
-}> {
-  const res = await fetch(`${apiBase}/v1/livekit/token`, {
+async function postWithJwt<T>(path: string, jwt: string): Promise<T> {
+  const res = await fetch(`${apiBase}${path}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -135,39 +172,15 @@ async function mintLiveKit(jwt: string): Promise<{
       message?: string;
       error?: string;
     };
-    throw new Error(body.message || body.error || `livekit token ${res.status}`);
+    throw new Error(body.message || body.error || `${path} ${res.status}`);
   }
-  return (await res.json()) as { token: string; url: string; roomName: string };
+  return (await res.json()) as T;
 }
+
+// ---------------------------------------------------------------- LiveKit
 
 function agentParticipant(active: Room): Participant | undefined {
   return [...active.remoteParticipants.values()][0];
-}
-
-/** Drives meters, timer and state label from LiveKit's own participant data. */
-function tick() {
-  const active = room;
-  if (!active) return;
-  const agent = agentParticipant(active);
-  setMeter(meterYou, active.localParticipant.audioLevel);
-  setMeter(meterAgent, agent?.audioLevel ?? 0);
-  timerEl.textContent = clock(Date.now() - callStartedAt);
-
-  // LiveKit Agents publish their state as a participant attribute; the local
-  // guess is only a fallback (the agent stays silent on "Okay"-style turns).
-  const agentState = agent?.attributes["lk.agent.state"];
-  const thinking = agentState ? agentState === "thinking" : awaitingAnswer;
-  if (!agent) {
-    setState("connecting", "Waiting for the agent to join the room.");
-  } else if (agentState === "speaking" || agent.isSpeaking) {
-    awaitingAnswer = false;
-    setState("speaking", "Talk over it with a few words to interrupt.");
-  } else if (thinking) {
-    setState("thinking", "Guardrails, retrieval and answer are running.");
-  } else {
-    setState("listening", "Ask a policy question.");
-  }
-  frame = requestAnimationFrame(tick);
 }
 
 function wireRoom(active: Room) {
@@ -178,8 +191,7 @@ function wireRoom(active: Room) {
     const msg = decodeAegisChat(payload);
     if (!msg) return;
     if (msg.role === "assistant") {
-      awaitingAnswer = false;
-      appendLine("assistant", msg.text);
+      appendAssistant(msg.text);
     } else if (msg.role === "user") {
       upsertUserTranscript(msg.text, true);
     } else {
@@ -210,20 +222,116 @@ function wireRoom(active: Room) {
   });
 
   active.on(RoomEvent.Disconnected, () => {
-    if (room === active) resetCall("Call ended.");
+    if (call && activeRoom === active) resetCall("Call ended.");
   });
 }
 
-function cleanupAudio() {
-  document.querySelectorAll<HTMLMediaElement>("[data-lk-audio]").forEach((el) => el.remove());
+let activeRoom: Room | null = null;
+
+async function startLiveKit(jwt: string, role: string): Promise<ActiveCall> {
+  const lk = await postWithJwt<{ token: string; url: string; roomName: string }>(
+    "/v1/livekit/token",
+    jwt,
+  );
+  const room = new Room({ adaptiveStream: true, dynacast: true });
+  wireRoom(room);
+  await room.connect(lk.url, lk.token);
+  await room.localParticipant.setMicrophoneEnabled(true, {
+    echoCancellation: true,
+    noiseSuppression: true,
+    autoGainControl: true,
+  });
+  activeRoom = room;
+  appendLine("system", `LiveKit: joined ${lk.roomName} as ${role}.`);
+  return {
+    inputLevel: () => room.localParticipant.audioLevel,
+    outputLevel: () => agentParticipant(room)?.audioLevel ?? 0,
+    state: () => {
+      const agent = agentParticipant(room);
+      if (!agent) return "connecting";
+      // LiveKit Agents publish their state as a participant attribute; the local
+      // guess is only a fallback (the agent stays silent on "Okay"-style turns).
+      const agentState = agent.attributes["lk.agent.state"];
+      if (agentState === "speaking" || agent.isSpeaking) {
+        awaitingAnswer = false;
+        return "speaking";
+      }
+      const thinking = agentState ? agentState === "thinking" : awaitingAnswer;
+      return thinking ? "thinking" : "listening";
+    },
+    hangUp: async () => {
+      activeRoom = null;
+      await room.disconnect();
+      document.querySelectorAll("[data-lk-audio]").forEach((el) => el.remove());
+    },
+  };
+}
+
+// ------------------------------------------------------------- ElevenLabs
+
+async function startElevenLabs(jwt: string, role: string): Promise<ActiveCall> {
+  // The ticket is opaque: roles stay on the server, keyed by it.
+  const session = await postWithJwt<{ signedUrl: string; ticket: string }>(
+    "/v1/elevenlabs/session",
+    jwt,
+  );
+  const { Conversation } = await import("@elevenlabs/client");
+  let mode: "speaking" | "listening" = "listening";
+  let connected = false;
+  const conversation: VoiceConversation = await Conversation.startSession({
+    signedUrl: session.signedUrl,
+    connectionType: "websocket",
+    textOnly: false,
+    customLlmExtraBody: { aegis_ticket: session.ticket },
+    onConnect: () => {
+      connected = true;
+    },
+    onMessage: ({ message, source }) => {
+      if (source === "user") upsertUserTranscript(message, true);
+      else appendAssistant(message);
+    },
+    onModeChange: ({ mode: next }) => {
+      mode = next;
+      if (next === "speaking") awaitingAnswer = false;
+    },
+    onError: (message) => appendLine("error", message),
+    onDisconnect: () => {
+      if (call) resetCall("Call ended.");
+    },
+  });
+  appendLine("system", `ElevenLabs: conversation started as ${role}.`);
+  return {
+    inputLevel: () => conversation.getInputVolume(),
+    outputLevel: () => conversation.getOutputVolume(),
+    state: () => {
+      if (!connected) return "connecting";
+      if (mode === "speaking") return "speaking";
+      return awaitingAnswer ? "thinking" : "listening";
+    },
+    hangUp: () => conversation.endSession(),
+  };
+}
+
+// ------------------------------------------------------------------- UI
+
+/** Drives meters, timer and state label from the active stack. */
+function tick() {
+  const active = call;
+  if (!active) return;
+  setMeter(meterYou, active.inputLevel());
+  setMeter(meterAgent, active.outputLevel());
+  timerEl.textContent = clock(Date.now() - callStartedAt);
+  const state = active.state();
+  setState(state, STATE_SUBS[state]);
+  frame = requestAnimationFrame(tick);
 }
 
 function resetCall(sub: string) {
   cancelAnimationFrame(frame);
-  room = null;
+  call = null;
+  activeRoom = null;
   callStartedAt = 0;
   timerEl.textContent = "00:00";
-  cleanupAudio();
   liveUserLine = null;
   awaitingAnswer = false;
   setMeter(meterYou, 0);
@@ -232,42 +340,36 @@ function resetCall(sub: string) {
   connectBtn.hidden = false;
   connectBtn.disabled = false;
   disconnectBtn.hidden = true;
-  picker.setDisabled(false);
+  setPickersDisabled(false);
 }
 
 async function hangUp() {
-  const active = room;
-  room = null;
-  await active?.disconnect();
-  if (callStartedAt) appendLine("system", `Call ended after ${clock(Date.now() - callStartedAt)}.`);
+  const active = call;
+  const startedAt = callStartedAt;
+  call = null;
+  await active?.hangUp().catch((err: unknown) => console.error(err));
+  if (startedAt) appendLine("system", `Call ended after ${clock(Date.now() - startedAt)}.`);
   resetCall("Call ended.");
 }
 
 connectBtn.addEventListener("click", async () => {
   const role = picker.value();
+  const engine = selectedEngine();
   connectBtn.disabled = true;
-  picker.setDisabled(true);
-  setState("connecting", "Requesting tokens and joining the room.");
+  setPickersDisabled(true);
+  setState("connecting", "Requesting a session and connecting.");
   try {
     const jwt = await mintDevToken(role);
-    const lk = await mintLiveKit(jwt);
-    const next = new Room({ adaptiveStream: true, dynacast: true });
-    wireRoom(next);
-    await next.connect(lk.url, lk.token);
-    await next.localParticipant.setMicrophoneEnabled(true, {
-      echoCancellation: true,
-      noiseSuppression: true,
-      autoGainControl: true,
-    });
-    room = next;
+    const next =
+      engine === "livekit" ? await startLiveKit(jwt, role) : await startElevenLabs(jwt, role);
+    call = next;
     callStartedAt = Date.now();
     connectBtn.hidden = true;
     disconnectBtn.hidden = false;
-    appendLine("system", `Joined ${lk.roomName} as ${role}.`);
     frame = requestAnimationFrame(tick);
   } catch (err) {
     console.error(err);
-    resetCall("Needs the API, the voice worker, and LIVEKIT, DEEPGRAM and CARTESIA keys.");
+    resetCall(SETUP_HINTS[engine]);
     setState("error");
     appendLine("error", err instanceof Error ? err.message : "connect_failed");
   }

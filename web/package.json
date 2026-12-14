@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@elevenlabs/client": "^1.42.1",
     "livekit-client": "^2.26.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.0"

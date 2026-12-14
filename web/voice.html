@@ -35,11 +35,26 @@
       <div class="workspace">
         <aside class="sidebar">
           <section>
+            <h2 class="eyebrow">Voice stack</h2>
+            <div id="engine-picker" class="role-picker" role="radiogroup" aria-label="Voice stack">
+              <label class="role-option">
+                <input type="radio" name="engine" value="livekit" checked />
+                <b>LiveKit</b>
+                <small>Deepgram speech-to-text, Cartesia voice, our worker</small>
+              </label>
+              <label class="role-option">
+                <input type="radio" name="engine" value="elevenlabs" />
+                <b>ElevenLabs</b>
+                <small>ElevenLabs Agents, with this API as the custom LLM</small>
+              </label>
+            </div>
+          </section>
+          <section>
             <h2 class="eyebrow">Call as</h2>
             <div id="role-picker" class="role-picker" role="radiogroup" aria-label="Role"></div>
             <p class="fine">
-              The agent reads your role from the LiveKit token. Saying “I'm HR” changes
-              nothing.
+              Your role is bound on the server: in the LiveKit token, or behind an opaque
+              ElevenLabs session ticket. Saying “I'm HR” changes nothing.
             </p>
           </section>
           <section>
