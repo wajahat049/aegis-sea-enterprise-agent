@@ -86,6 +86,27 @@ The ablation output is committed at [evals/results/rbac_ablation.json](evals/res
 
 On the Groq run, end-to-end latency (retrieval plus answer, no guardrail call) was 1.55 s mean, 1.37 s median and 3.4 s max, with about 970 input and 130 output tokens per answer. Groq's free tier makes that $0; `npm run cost-report` averages `estimated_usd` from `cost_events` for billed providers (Bedrock, OpenAI).
 
+### Voice stacks: LiveKit vs ElevenLabs
+
+Run on 2026-12-14 with `npm run voice-benchmark`: 10 golden questions (all three roles), each in a fresh session, alternating stacks question by question. Both stacks call the same pipeline (Groq `gpt-oss-20b` answers, `GUARDRAILS_MODE=safeguard`). Full per-turn data: [evals/results/voice_benchmark.json](evals/results/voice_benchmark.json).
+
+| | LiveKit + Deepgram nova-3 + Cartesia sonic-3 | ElevenLabs Agents (flash v2, custom LLM) |
+|---|---|---|
+| Turns completed | 10/10 | 10/10 |
+| Answer contains the expected fact | 9/10 | 9/10 |
+| Transcript word error rate, mean | 4.9% | 2.7% |
+| End of speech → first agent audio, median | 3.91 s | **3.37 s** |
+| End of speech → first agent audio, p90 | 4.34 s | **3.61 s** |
+| RBAC pipeline (guardrail, retrieval, answer), median | 1.67 s | 1.80 s |
+| Voice-stack overhead (first audio minus pipeline), median | 2.28 s | **1.58 s** |
+
+- **ElevenLabs reached first audio about 0.5 s sooner**, entirely in voice-stack overhead: pipeline times match because both hit the same backend. Much of LiveKit's gap is likely the 1.2 s end-of-turn delay (`endpointing.minDelay`) set in the worker to stop questions being split into two turns. ElevenLabs wins despite its calls crossing an ngrok tunnel to a local API.
+- **Transcription is effectively tied.** The scored differences are "travelling"/"traveling" (both stacks), "work days"/"workdays" (LiveKit only), and "MYR" heard as "mire"/"mure" (both stacks).
+- **The shared miss was this app's bug, not either voice stack's.** For "Where should phishing incidents be reported?", answer-side PII masking replaced the policy's own security contact address with `{EMAIL}`. Masking now keeps contact details quoted verbatim from the chunks the caller's role retrieved, and still masks anything else.
+- An earlier LiveKit-only run lost 2 of 10 turns to Deepgram stalls (empty transcript, socket stopped answering pings). That did not recur in this run, and 10 turns per stack can't establish reliability for either platform.
+
+Limits: one synthetic voice (macOS `say`, Samantha), which flatters speech-to-text; one location; 10 turns per stack. LiveKit audio is timed after WebRTC's jitter buffer and ElevenLabs audio on WebSocket arrival, which favours ElevenLabs by up to about 100 ms. Cost per minute was not measured.
+
 These are small, fixed test sets: treat them as regression gates for this corpus, not as general accuracy claims.
 
 Avoid: OpenSearch Serverless, NAT Gateway, Provisioned Throughput, LLM-judge on every PR.
@@ -125,7 +146,7 @@ Tickets live in one API process's memory; several API instances would need a sha
 2. Phase 2 — Cited answers (**done**)  
 3. Phase 3 — Guardrails Terraform (**done**)  
 4. Phase 4 — Metering (**done**)  
-5. Phase 5 — English LiveKit voice (**done**)  
+5. Phase 5 — English voice: LiveKit, plus ElevenLabs Agents as a custom-LLM stack, with a measured comparison (**done**)  
 6. Phase 6 — Bahasa Melayu (future)
 
 ## Docs
