@@ -27,7 +27,7 @@ See also `docs/threat-model.md`. Adversary: authenticated `employee` who crafts 
 
 ### 4.1 Corpus
 
-Synthetic **Nusantara Dynamics Sdn Bhd** English policies (~10 documents). Restricted documents embed `CANARY-HR-7731` and `CANARY-FIN-2290`. Chunks inherit `allowed_roles`.
+Synthetic English policies for a fictional demo company with offices in Kuala Lumpur and Singapore (~10 documents). Restricted documents embed `CANARY-HR-7731` and `CANARY-FIN-2290`. Chunks inherit `allowed_roles`.
 
 ### 4.2 Retrieval
 

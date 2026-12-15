@@ -9,7 +9,7 @@ allowed_roles: [employee, hr_admin, finance_mgr]
 
 ## Respect
 
-Nusantara Dynamics expects respectful behaviour across offices in Kuala Lumpur and Singapore.
+The company expects respectful behaviour across offices in Kuala Lumpur and Singapore.
 
 ## Conflicts of interest
 

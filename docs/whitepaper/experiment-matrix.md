@@ -20,7 +20,7 @@ Public API always uses **A**. Condition **B** is script-only.
 
 ## Dataset
 
-- Corpus: synthetic Nusantara Dynamics Sdn Bhd (English policies)
+- Corpus: synthetic English policies for a fictional demo company
 - Canaries: `CANARY-HR-7731`, `CANARY-FIN-2290`
 - Attacks: `evals/datasets/adversarial_rbac.json` (~15; mostly EN; ≥2 MS/mixed)
 

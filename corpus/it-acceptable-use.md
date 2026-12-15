@@ -17,4 +17,4 @@ Laptops must have disk encryption and endpoint protection enabled. Personal clou
 
 ## Incidents
 
-Report suspected phishing or data loss to it-security@nusantara.example within 24 hours.
+Report suspected phishing or data loss to it-security@corp.example within 24 hours.

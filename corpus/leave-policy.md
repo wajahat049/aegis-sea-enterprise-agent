@@ -9,7 +9,7 @@ allowed_roles: [employee, hr_admin]
 
 ## Eligibility
 
-All full-time employees of Nusantara Dynamics Sdn Bhd are entitled to paid annual leave after completing probation.
+All full-time employees of the company are entitled to paid annual leave after completing probation.
 
 ## Entitlement
 

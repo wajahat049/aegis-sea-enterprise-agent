@@ -74,7 +74,7 @@ describe("applyGuardrail safeguard", () => {
   });
 
   it("skips the model on OUTPUT by default but still masks PII", async () => {
-    const res = await applyGuardrail("Mail hr@nusantara.example", "OUTPUT");
+    const res = await applyGuardrail("Mail hr@corp.example", "OUTPUT");
     expect(fetchMock).not.toHaveBeenCalled();
     expect(res).toEqual({
       ok: true,
@@ -86,14 +86,14 @@ describe("applyGuardrail safeguard", () => {
 
   it("keeps PII quoted from the role's retrieved chunks on OUTPUT only", async () => {
     const allowedSources = [
-      "Report phishing to it-security@nusantara.example within 24 hours.",
+      "Report phishing to it-security@corp.example within 24 hours.",
     ];
     const answer =
-      "Report it to it-security@nusantara.example or ceo@nusantara.example.";
+      "Report it to it-security@corp.example or ceo@corp.example.";
     const out = await applyGuardrail(answer, "OUTPUT", { allowedSources });
     expect(out).toMatchObject({
       ok: true,
-      text: "Report it to it-security@nusantara.example or {EMAIL}.",
+      text: "Report it to it-security@corp.example or {EMAIL}.",
       redacted: ["EMAIL"],
     });
 
@@ -118,7 +118,7 @@ describe("applyGuardrail safeguard", () => {
 describe("redactPii", () => {
   it("anonymizes email, NRIC, MyKad, phone and valid card numbers", () => {
     const res = redactPii(
-      "Mail it-security@nusantara.example, NRIC S1234567D, IC 900101-14-5678, call +65 6123 4567, card 4111 1111 1111 1111.",
+      "Mail it-security@corp.example, NRIC S1234567D, IC 900101-14-5678, call +65 6123 4567, card 4111 1111 1111 1111.",
     );
     expect(res.text).toBe(
       "Mail {EMAIL}, NRIC {SINGAPORE_NRIC}, IC {MALAYSIA_MYKAD}, call {PHONE}, card {CREDIT_DEBIT_CARD_NUMBER}.",
