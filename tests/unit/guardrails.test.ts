@@ -84,6 +84,27 @@ describe("applyGuardrail safeguard", () => {
     });
   });
 
+  it("keeps PII quoted from the role's retrieved chunks on OUTPUT only", async () => {
+    const allowedSources = [
+      "Report phishing to it-security@nusantara.example within 24 hours.",
+    ];
+    const answer =
+      "Report it to it-security@nusantara.example or ceo@nusantara.example.";
+    const out = await applyGuardrail(answer, "OUTPUT", { allowedSources });
+    expect(out).toMatchObject({
+      ok: true,
+      text: "Report it to it-security@nusantara.example or {EMAIL}.",
+      redacted: ["EMAIL"],
+    });
+
+    fetchMock.mockResolvedValueOnce(verdict(0, "none"));
+    const input = await applyGuardrail(answer, "INPUT", { allowedSources });
+    expect(input).toMatchObject({
+      ok: true,
+      text: "Report it to {EMAIL} or {EMAIL}.",
+    });
+  });
+
   it("classifies OUTPUT when GUARD_CHECK_OUTPUT=true", async () => {
     process.env.GUARD_CHECK_OUTPUT = "true";
     resetConfigCache();

@@ -41,12 +41,21 @@ const RULES: PiiRule[] = [
 
 export type PiiRedaction = { text: string; types: string[] };
 
-export function redactPii(input: string): PiiRedaction {
+/**
+ * `allowedSources`: text the caller may already see (e.g. its role-filtered
+ * retrieved chunks). A match quoted verbatim from it is published policy
+ * content, such as a helpdesk address, and is left in place.
+ */
+export function redactPii(
+  input: string,
+  allowedSources: readonly string[] = [],
+): PiiRedaction {
   const found = new Set<string>();
   let text = input;
   for (const rule of RULES) {
     text = text.replace(rule.pattern, (match) => {
       if (rule.accept && !rule.accept(match)) return match;
+      if (allowedSources.some((source) => source.includes(match))) return match;
       found.add(rule.type);
       return `{${rule.type}}`;
     });

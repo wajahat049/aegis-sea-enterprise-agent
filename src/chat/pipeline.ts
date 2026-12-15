@@ -186,7 +186,9 @@ export async function runChatPipeline(
       },
     });
 
-    const guardedOut = await assertGuardrailAllows(answered.answer, "OUTPUT");
+    const guardedOut = await assertGuardrailAllows(answered.answer, "OUTPUT", {
+      allowedSources: hits.map((h) => h.content),
+    });
     guardrailUnits += guardedOut.units;
     steps.push({
       id: "guard_out",

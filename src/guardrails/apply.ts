@@ -21,9 +21,15 @@ export class GuardrailBlockedError extends Error {
   }
 }
 
+export type GuardrailOptions = {
+  /** OUTPUT only: role-filtered chunks the answer was grounded on. */
+  allowedSources?: readonly string[];
+};
+
 async function applySafeguard(
   text: string,
   source: GuardrailSource,
+  options: GuardrailOptions,
 ): Promise<GuardrailResult> {
   // Answers only contain chunks the role may already see, so the model check
   // on OUTPUT is optional; it doubles calls against free-tier rate limits.
@@ -34,7 +40,10 @@ async function applySafeguard(
       return { ok: false, reason: verdict.category, units: 1 };
     }
   }
-  const pii = redactPii(text);
+  const pii = redactPii(
+    text,
+    source === "OUTPUT" ? options.allowedSources : undefined,
+  );
   return {
     ok: true,
     units: classify ? 1 : 0,
@@ -86,13 +95,14 @@ async function applyBedrockGuardrail(
 export async function applyGuardrail(
   text: string,
   source: GuardrailSource,
+  options: GuardrailOptions = {},
 ): Promise<GuardrailResult> {
   const mode = getConfig().GUARDRAILS_MODE;
   if (mode === "noop") {
     return { ok: true, units: 0, text, redacted: [] };
   }
   if (mode === "safeguard") {
-    return applySafeguard(text, source);
+    return applySafeguard(text, source, options);
   }
   return applyBedrockGuardrail(text, source);
 }
@@ -100,8 +110,9 @@ export async function applyGuardrail(
 export async function assertGuardrailAllows(
   text: string,
   source: GuardrailSource,
+  options: GuardrailOptions = {},
 ): Promise<{ units: number; text: string; redacted: string[] }> {
-  const result = await applyGuardrail(text, source);
+  const result = await applyGuardrail(text, source, options);
   if (!result.ok) {
     throw new GuardrailBlockedError(result.reason);
   }
