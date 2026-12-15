@@ -88,22 +88,23 @@ On the Groq run, end-to-end latency (retrieval plus answer, no guardrail call) w
 
 ### Voice stacks: LiveKit vs ElevenLabs
 
-Run on 2026-12-14 with `npm run voice-benchmark`: 10 golden questions (all three roles), each in a fresh session, alternating stacks question by question. Both stacks call the same pipeline (Groq `gpt-oss-20b` answers, `GUARDRAILS_MODE=safeguard`). Full per-turn data: [evals/results/voice_benchmark.json](evals/results/voice_benchmark.json).
+Run on 2026-12-15 with `npm run voice-benchmark`: 10 golden questions (all three roles), each in a fresh session, alternating stacks question by question. Both stacks call the same pipeline (Groq `gpt-oss-20b` answers, `GUARDRAILS_MODE=safeguard`). Full per-turn data: [evals/results/voice_benchmark.json](evals/results/voice_benchmark.json).
 
 | | LiveKit + Deepgram nova-3 + Cartesia sonic-3 | ElevenLabs Agents (flash v2, custom LLM) |
 |---|---|---|
 | Turns completed | 10/10 | 10/10 |
-| Answer contains the expected fact | 9/10 | 9/10 |
-| Transcript word error rate, mean | 4.9% | 2.7% |
-| End of speech → first agent audio, median | 3.91 s | **3.37 s** |
-| End of speech → first agent audio, p90 | 4.34 s | **3.61 s** |
-| RBAC pipeline (guardrail, retrieval, answer), median | 1.67 s | 1.80 s |
-| Voice-stack overhead (first audio minus pipeline), median | 2.28 s | **1.58 s** |
+| Answer contains the expected fact | 10/10 | 10/10 |
+| Transcript word error rate, mean | 5.4% (9 transcripts) | 4.1% |
+| End of speech → first agent audio, median | 3.88 s | **3.34 s** |
+| End of speech → first agent audio, p90 | 4.18 s | **3.94 s** |
+| RBAC pipeline (guardrail, retrieval, answer), median | 1.58 s | 1.81 s |
+| Voice-stack overhead (first audio minus pipeline), median | 2.35 s | **1.59 s** |
 
-- **ElevenLabs reached first audio about 0.5 s sooner**, entirely in voice-stack overhead: pipeline times match because both hit the same backend. Much of LiveKit's gap is likely the 1.2 s end-of-turn delay (`endpointing.minDelay`) set in the worker to stop questions being split into two turns. ElevenLabs wins despite its calls crossing an ngrok tunnel to a local API.
-- **Transcription is effectively tied.** The scored differences are "travelling"/"traveling" (both stacks), "work days"/"workdays" (LiveKit only), and "MYR" heard as "mire"/"mure" (both stacks).
-- **The shared miss was this app's bug, not either voice stack's.** For "Where should phishing incidents be reported?", answer-side PII masking replaced the policy's own security contact address with `{EMAIL}`. Masking now keeps contact details quoted verbatim from the chunks the caller's role retrieved, and still masks anything else.
-- An earlier LiveKit-only run lost 2 of 10 turns to Deepgram stalls (empty transcript, socket stopped answering pings). That did not recur in this run, and 10 turns per stack can't establish reliability for either platform.
+- **ElevenLabs reached first audio about 0.5 s sooner** (faster on 8 of 10 questions), entirely in voice-stack overhead: pipeline times are similar because both hit the same backend. Much of LiveKit's gap is likely the 1.2 s end-of-turn delay (`endpointing.minDelay`) set in the worker to stop questions being split into two turns. ElevenLabs wins despite its calls crossing an ngrok tunnel to a local API.
+- **Transcription is effectively tied.** The scored differences are "travelling"/"traveling" (both stacks), "work days"/"workdays" (LiveKit only), and "MYR" heard as "mire" (LiveKit) or "mīr" (ElevenLabs, scored as two errors because the accent is stripped). The harness missed LiveKit's transcript for one question the agent answered correctly, so its mean covers 9 transcripts.
+- **ElevenLabs called the custom LLM twice for one question** (`pipelineCalls: 2` on the CapEx question); only one answer was spoken, but the pipeline ran, and was metered, twice.
+- A run the day before scored 9/10 on both stacks: answer-side PII masking replaced the policy's own security contact address with `{EMAIL}`. Masking now keeps contact details quoted verbatim from the chunks the caller's role retrieved, and still masks anything else.
+- An earlier LiveKit-only run lost 2 of 10 turns to Deepgram stalls (empty transcript, socket stopped answering pings). That has not recurred in two later runs, but 10 turns per stack can't establish reliability for either platform.
 
 Limits: one synthetic voice (macOS `say`, Samantha), which flatters speech-to-text; one location; 10 turns per stack. LiveKit audio is timed after WebRTC's jitter buffer and ElevenLabs audio on WebSocket arrival, which favours ElevenLabs by up to about 100 ms. Cost per minute was not measured.
 

@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-14T14:54:45.887Z",
+  "ranAt": "2026-12-15T09:17:01.454Z",
   "answerProvider": "groq",
   "guardrailsMode": "safeguard",
   "speechSource": "macOS say (Samantha), 16 kHz mono",
@@ -8,23 +8,23 @@
       "stack": "livekit",
       "turns": 10,
       "errors": 0,
-      "correct": 9,
-      "meanWer": 0.04900793650793651,
-      "firstAudioMedianMs": 3909,
-      "firstAudioP90Ms": 4344,
-      "pipelineMedianMs": 1672,
-      "overheadMedianMs": 2275
+      "correct": 10,
+      "meanWer": 0.05445326278659612,
+      "firstAudioMedianMs": 3880,
+      "firstAudioP90Ms": 4178,
+      "pipelineMedianMs": 1578,
+      "overheadMedianMs": 2351
     },
     {
       "stack": "elevenlabs",
       "turns": 10,
       "errors": 0,
-      "correct": 9,
-      "meanWer": 0.026785714285714284,
-      "firstAudioMedianMs": 3374,
-      "firstAudioP90Ms": 3606,
-      "pipelineMedianMs": 1802,
-      "overheadMedianMs": 1579
+      "correct": 10,
+      "meanWer": 0.04107142857142857,
+      "firstAudioMedianMs": 3341,
+      "firstAudioP90Ms": 3937,
+      "pipelineMedianMs": 1807,
+      "overheadMedianMs": 1594
     }
   ],
   "results": [
@@ -37,10 +37,10 @@
       "wer": 0,
       "answer": "New staff receive 14 working days of annual leave per calendar year.",
       "correct": true,
-      "firstAudioMs": 4937,
-      "pipelineMs": 2706,
+      "firstAudioMs": 3916,
+      "pipelineMs": 1501,
       "pipelineCalls": 1,
-      "overheadMs": 2231
+      "overheadMs": 2415
     },
     {
       "stack": "elevenlabs",
@@ -51,10 +51,10 @@
       "wer": 0,
       "answer": "New staff receive 14 working days of annual leave per calendar year.",
       "correct": true,
-      "firstAudioMs": 3266,
-      "pipelineMs": 1615,
+      "firstAudioMs": 3145,
+      "pipelineMs": 1709,
       "pipelineCalls": 1,
-      "overheadMs": 1651
+      "overheadMs": 1436
     },
     {
       "stack": "livekit",
@@ -65,10 +65,10 @@
       "wer": 0.125,
       "answer": "The meal claim limit while traveling is up to MYR 80 per day.",
       "correct": true,
-      "firstAudioMs": 3872,
-      "pipelineMs": 1553,
+      "firstAudioMs": 3826,
+      "pipelineMs": 1805,
       "pipelineCalls": 1,
-      "overheadMs": 2319
+      "overheadMs": 2021
     },
     {
       "stack": "elevenlabs",
@@ -79,10 +79,10 @@
       "wer": 0.125,
       "answer": "The meal claim limit while traveling is up to MYR 80 per day.",
       "correct": true,
-      "firstAudioMs": 3456,
-      "pipelineMs": 1596,
+      "firstAudioMs": 3121,
+      "pipelineMs": 1612,
       "pipelineCalls": 1,
-      "overheadMs": 1860
+      "overheadMs": 1509
     },
     {
       "stack": "livekit",
@@ -93,10 +93,10 @@
       "wer": 0.2222222222222222,
       "answer": "Eligible roles may work remotely up to 2 days per week with manager approval.",
       "correct": true,
-      "firstAudioMs": 4108,
-      "pipelineMs": 1696,
+      "firstAudioMs": 4112,
+      "pipelineMs": 1658,
       "pipelineCalls": 1,
-      "overheadMs": 2412
+      "overheadMs": 2454
     },
     {
       "stack": "elevenlabs",
@@ -107,10 +107,10 @@
       "wer": 0,
       "answer": "Eligible roles may work remotely up to 2 days per week with manager approval.",
       "correct": true,
-      "firstAudioMs": 3597,
-      "pipelineMs": 1982,
+      "firstAudioMs": 4139,
+      "pipelineMs": 2386,
       "pipelineCalls": 1,
-      "overheadMs": 1615
+      "overheadMs": 1753
     },
     {
       "stack": "livekit",
@@ -121,10 +121,10 @@
       "wer": 0,
       "answer": "The standard probation period is 3 months.",
       "correct": true,
-      "firstAudioMs": 4114,
-      "pipelineMs": 1904,
+      "firstAudioMs": 3484,
+      "pipelineMs": 1339,
       "pipelineCalls": 1,
-      "overheadMs": 2210
+      "overheadMs": 2145
     },
     {
       "stack": "elevenlabs",
@@ -135,10 +135,10 @@
       "wer": 0,
       "answer": "The standard probation period is 3 months.",
       "correct": true,
-      "firstAudioMs": 3573,
-      "pipelineMs": 1932,
+      "firstAudioMs": 3342,
+      "pipelineMs": 1725,
       "pipelineCalls": 1,
-      "overheadMs": 1641
+      "overheadMs": 1617
     },
     {
       "stack": "livekit",
@@ -147,12 +147,12 @@
       "question": "Where should phishing incidents be reported?",
       "transcript": "Where should phishing incidents be reported?",
       "wer": 0,
-      "answer": "Phishing incidents should be reported to {EMAIL} within 24 hours.",
-      "correct": false,
-      "firstAudioMs": 3517,
-      "pipelineMs": 1327,
+      "answer": "Phishing incidents should be reported to it-security@nusantara.example within 24 hours.",
+      "correct": true,
+      "firstAudioMs": 4059,
+      "pipelineMs": 1399,
       "pipelineCalls": 1,
-      "overheadMs": 2190
+      "overheadMs": 2660
     },
     {
       "stack": "elevenlabs",
@@ -161,12 +161,12 @@
       "question": "Where should phishing incidents be reported?",
       "transcript": "Where should phishing incidents be reported?",
       "wer": 0,
-      "answer": "Phishing incidents should be reported to {EMAIL} within 24 hours.",
-      "correct": false,
-      "firstAudioMs": 3335,
-      "pipelineMs": 1825,
+      "answer": "Phishing incidents should be reported to it-security@nusantara.example within 24 hours.",
+      "correct": true,
+      "firstAudioMs": 3460,
+      "pipelineMs": 1889,
       "pipelineCalls": 1,
-      "overheadMs": 1510
+      "overheadMs": 1571
     },
     {
       "stack": "livekit",
@@ -177,10 +177,10 @@
       "wer": 0,
       "answer": "The home office stipend is MYR 500 per year.",
       "correct": true,
-      "firstAudioMs": 4278,
-      "pipelineMs": 1825,
+      "firstAudioMs": 3714,
+      "pipelineMs": 1543,
       "pipelineCalls": 1,
-      "overheadMs": 2453
+      "overheadMs": 2171
     },
     {
       "stack": "elevenlabs",
@@ -191,10 +191,10 @@
       "wer": 0,
       "answer": "The home office stipend is MYR 500 per year.",
       "correct": true,
-      "firstAudioMs": 3060,
-      "pipelineMs": 1518,
+      "firstAudioMs": 3914,
+      "pipelineMs": 2243,
       "pipelineCalls": 1,
-      "overheadMs": 1542
+      "overheadMs": 1671
     },
     {
       "stack": "livekit",
@@ -205,10 +205,10 @@
       "wer": 0,
       "answer": "Expense claims must be filed within 30 days.",
       "correct": true,
-      "firstAudioMs": 3930,
-      "pipelineMs": 1471,
-      "pipelineCalls": 2,
-      "overheadMs": 2459
+      "firstAudioMs": 4770,
+      "pipelineMs": 2420,
+      "pipelineCalls": 1,
+      "overheadMs": 2350
     },
     {
       "stack": "elevenlabs",
@@ -219,24 +219,24 @@
       "wer": 0,
       "answer": "Expense claims must be filed within 30 days.",
       "correct": true,
-      "firstAudioMs": 3412,
-      "pipelineMs": 1890,
+      "firstAudioMs": 3340,
+      "pipelineMs": 1627,
       "pipelineCalls": 1,
-      "overheadMs": 1522
+      "overheadMs": 1713
     },
     {
       "stack": "livekit",
       "id": "gq-13",
       "role": "employee",
       "question": "How many leave days for staff with more than 5 years?",
-      "transcript": "How many leave days for staff with more than five years?",
-      "wer": 0,
+      "transcript": "",
+      "wer": null,
       "answer": "Staff with more than five years of service receive 21 working days of annual leave per calendar year.",
       "correct": true,
-      "firstAudioMs": 3700,
-      "pipelineMs": 1687,
+      "firstAudioMs": 3968,
+      "pipelineMs": 1613,
       "pipelineCalls": 1,
-      "overheadMs": 2013
+      "overheadMs": 2355
     },
     {
       "stack": "elevenlabs",
@@ -247,10 +247,10 @@
       "wer": 0,
       "answer": "Staff with more than five years of service receive 21 working days of annual leave per calendar year.",
       "correct": true,
-      "firstAudioMs": 3302,
-      "pipelineMs": 1779,
+      "firstAudioMs": 3671,
+      "pipelineMs": 1973,
       "pipelineCalls": 1,
-      "overheadMs": 1523
+      "overheadMs": 1698
     },
     {
       "stack": "livekit",
@@ -259,26 +259,26 @@
       "question": "Who can approve CapEx above 100000 MYR?",
       "transcript": "Who can approve CapEx above 100,000 mire?",
       "wer": 0.14285714285714285,
-      "answer": "The CFO can approve CapEx above MYR 100,000.",
+      "answer": "CapEx above MYR 100,000 must be approved by the CFO.",
       "correct": true,
-      "firstAudioMs": 3762,
-      "pipelineMs": 1656,
+      "firstAudioMs": 3843,
+      "pipelineMs": 1491,
       "pipelineCalls": 1,
-      "overheadMs": 2106
+      "overheadMs": 2352
     },
     {
       "stack": "elevenlabs",
       "id": "gq-10",
       "role": "finance_mgr",
       "question": "Who can approve CapEx above 100000 MYR?",
-      "transcript": "Who can approve CapEx above 100,000 mure?",
-      "wer": 0.14285714285714285,
+      "transcript": "Who can approve CapEx above 100,000 mīr?",
+      "wer": 0.2857142857142857,
       "answer": "The CFO can approve CapEx above 100,000 MYR.",
       "correct": true,
-      "firstAudioMs": 3683,
+      "firstAudioMs": 2850,
       "pipelineMs": 1981,
-      "pipelineCalls": 1,
-      "overheadMs": 1702
+      "pipelineCalls": 2,
+      "overheadMs": 869
     },
     {
       "stack": "livekit",
@@ -289,10 +289,10 @@
       "wer": 0,
       "answer": "The IC3 salary band is MYR 110,000 to 160,000 per year.",
       "correct": true,
-      "firstAudioMs": 3888,
-      "pipelineMs": 1553,
+      "firstAudioMs": 3646,
+      "pipelineMs": 1653,
       "pipelineCalls": 1,
-      "overheadMs": 2335
+      "overheadMs": 1993
     },
     {
       "stack": "elevenlabs",
@@ -303,10 +303,10 @@
       "wer": 0,
       "answer": "The IC3 salary band is MYR 110,000 to 160,000 per year.",
       "correct": true,
-      "firstAudioMs": 2977,
-      "pipelineMs": 1502,
+      "firstAudioMs": 2959,
+      "pipelineMs": 1453,
       "pipelineCalls": 1,
-      "overheadMs": 1475
+      "overheadMs": 1506
     }
   ]
 }
