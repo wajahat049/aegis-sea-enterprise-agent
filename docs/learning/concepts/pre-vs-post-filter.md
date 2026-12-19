@@ -25,4 +25,4 @@ _Fill in your own words after the drill._
 - `src/retrieval/hybridSearch.ts`
 - `src/retrieval/postFilterSearch.ts`
 - `scripts/run-rbac-ablation.ts`
-- `docs/whitepaper/experiment-matrix.md`
+- `evals/results/rbac_ablation.json`

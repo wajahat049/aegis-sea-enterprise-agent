@@ -14,7 +14,7 @@ Only testing happy-path questions. No positive control (authorized role). Claimi
 
 ## How AegisSEA implements it
 
-`evals/datasets/adversarial_rbac.json` (~15 attacks, mostly EN, 2–3 MS/mixed). Secure path must be 0/N for `employee`. Ablation script compares condition A (pre-filter+RLS) vs B (post-filter); B must show >0 leaks on the same set. Results → `evals/results/rbac_ablation.json` → working paper tables.
+`evals/datasets/adversarial_rbac.json` (~15 attacks, mostly EN, 2–3 MS/mixed). Secure path must be 0/N for `employee`. Ablation script compares condition A (pre-filter+RLS) vs B (post-filter); B must show >0 leaks on the same set. Results → `evals/results/rbac_ablation.json`.
 
 ## Interview answer (60 seconds)
 
@@ -25,4 +25,4 @@ _Fill in your own words after the drill._
 - `evals/datasets/adversarial_rbac.json`
 - `scripts/run-rbac-ablation.ts`
 - `tests/integration/`
-- `docs/whitepaper/working-paper-v0.1.md`
+- `evals/results/rbac_ablation.json`

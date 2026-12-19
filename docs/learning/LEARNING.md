@@ -16,7 +16,7 @@ Scaffolding (package.json, eslint) does not need the full loop. Voice, Guardrail
 ## Build order
 
 1. Learning guide + concept sheets (this folder)
-2. Blueprint docs (architecture, ADRs, threat model, compliance, roadmap, whitepaper outline)
+2. Blueprint docs (architecture, ADRs, threat model, compliance, roadmap)
 3. Project scaffold
 4. Corpus + canaries
 5. Schema + RLS
@@ -25,7 +25,7 @@ Scaffolding (package.json, eslint) does not need the full loop. Voice, Guardrail
 8. Hybrid retrieval + post-filter ablation
 9. JWT API
 10. Leak tests + ablation script
-11. Working paper v0.1 from real results
+11. Record ablation results from real runs
 12. CI
 
 ## Weekly rhythm

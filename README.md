@@ -55,7 +55,6 @@ npm run cost-report
 | Post-filter unfiltered window (ablation) | **15/15** |
 | Citation integrity (golden / chat tests) | Citations ⊆ retrieved hit IDs |
 
-Working paper (Phase-1 leakage study): [docs/whitepaper/](docs/whitepaper/)  
 Demo recording script: [docs/demo-script.md](docs/demo-script.md)
 
 ## Providers

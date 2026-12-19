@@ -70,6 +70,9 @@ web_modules/
 .env.*
 !.env.example
 
+# Local working paper (kept on disk, not published)
+docs/whitepaper/
+
 # Ablation / eval outputs (regenerate with pnpm run rbac-ablation)
 evals/results/*
 !evals/results/.gitkeep
